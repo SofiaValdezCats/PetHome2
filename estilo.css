@@ -1,0 +1,92 @@
+body {
+    background-color: #fdf8ee;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #222;
+    margin: 0;
+    padding: 40px 16px;
+}
+
+.formulario {
+    max-width: 520px;
+    margin: 0 auto;
+    background-color: #ffffff;
+    border-radius: 20px;
+    padding: 36px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.formulario h2,
+.formulario h3 {
+    margin-top: 0;
+    font-weight: 700;
+}
+
+.formulario label {
+    display: block;
+    font-weight: 600;
+    margin: 12px 0 6px;
+}
+
+.formulario input[type="text"],
+.formulario input[type="password"],
+.formulario input[type="email"],
+.formulario input[type="date"],
+.formulario select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-size: 15px;
+    background-color: #fff;
+}
+
+.formulario button[type="submit"] {
+    margin-top: 18px;
+    width: 100%;
+    padding: 12px;
+    background-color: #f7c948;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.formulario button[type="submit"]:hover {
+    background-color: #f2bb1f;
+}
+
+.formulario a {
+    color: #1a7f5a;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.formulario a:hover {
+    text-decoration: underline;
+}
+
+.formulario ul {
+    padding-left: 20px;
+}
+
+.formulario hr {
+    border: none;
+    border-top: 1px solid #eee;
+    margin: 24px 0;
+}
+
+.error {
+    background-color: #fdecea;
+    color: #9f2720;
+    padding: 10px 14px;
+    border-radius: 10px;
+}
+
+.ok {
+    background-color: #e8f7f0;
+    color: #1a7f5a;
+    padding: 10px 14px;
+    border-radius: 10px;
+}

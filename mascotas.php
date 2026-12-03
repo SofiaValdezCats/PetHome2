@@ -86,7 +86,7 @@ $lista = $stmt->get_result();
 
             <button type="submit">Guardar mascota</button>
         </form>
-        <p><a href="datos.php">Volver</a> | <a href="logout.php">Cerrar sesión</a></p>
+        <p><a href="dashboard.php">🏠 Dashboard</a> | <a href="datos.php">Datos personales</a> | <a href="logout.php">Cerrar sesión</a></p>
     </div>
 </body>
 </html>

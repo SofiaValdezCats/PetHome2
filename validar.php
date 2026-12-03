@@ -16,7 +16,7 @@ if (isset($_POST['usuario']) && isset($_POST['contraseña'])) {
         if (password_verify($contrasena, $fila['contraseña'])) {
             $_SESSION['usuario'] = $usuario;
             $_SESSION['rol'] = $fila['rol'];
-            header("Location: datos.php");
+            header("Location: dashboard.php");
             exit();
         } 
     }

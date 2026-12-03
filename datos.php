@@ -54,7 +54,7 @@ if (!isset($_SESSION['usuario'])) {
                     <button type="submit">Guardar</button>
 
          </form>
-         <p><a href="mascotas.php">🐾 Mis mascotas</a></p>
+         <p><a href="dashboard.php">🏠 Dashboard</a> | <a href="mascotas.php">🐾 Mis mascotas</a></p>
          <P><a href="logout.php">Cerrar Sesión</a></P>
     </div>
 </body>
