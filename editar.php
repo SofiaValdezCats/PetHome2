@@ -1,37 +1,85 @@
 <?php
 include 'sesion.php';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'], $_POST['nombre'], $_POST['especie'])) {
+// Si enviaron el formulario, actualizar la mascota
+if (isset($_POST['id']) && isset($_POST['nombre']) && isset($_POST['especie'])) {
     $id = (int)$_POST['id'];
     $nombre = trim($_POST['nombre']);
     $especie = $_POST['especie'];
-    $raza = trim($_POST['raza'] ?? '');
-    $sexo = $_POST['sexo'] ?? 'desconocido';
-    $fecha = ($_POST['fecha_nacimiento'] ?? '') !== '' ? $_POST['fecha_nacimiento'] : null;
-    $microchip = trim($_POST['microchip'] ?? '') !== '' ? trim($_POST['microchip']) : null;
 
-    $stmt = $conexion->prepare("UPDATE mascotas SET nombre=?, especie=?, raza=?, sexo=?, fecha_nacimiento=?, microchip=?
-                                WHERE id=? AND id_usuario=?");
+    $raza = "";
+    if (isset($_POST['raza'])) {
+        $raza = trim($_POST['raza']);
+    }
+
+    $sexo = "desconocido";
+    if (isset($_POST['sexo']) && $_POST['sexo'] != "") {
+        $sexo = $_POST['sexo'];
+    }
+
+    $fecha = null;
+    if (isset($_POST['fecha_nacimiento']) && $_POST['fecha_nacimiento'] != "") {
+        $fecha = $_POST['fecha_nacimiento'];
+    }
+
+    $microchip = null;
+    if (isset($_POST['microchip']) && trim($_POST['microchip']) != "") {
+        $microchip = trim($_POST['microchip']);
+    }
+
+    // Revisar si otro registro ya tiene ese microchip
+    if ($microchip != null) {
+        $revisar = $conexion->prepare("SELECT id FROM mascotas WHERE microchip = ? AND id != ?");
+        $revisar->bind_param("si", $microchip, $id);
+        $revisar->execute();
+        if ($revisar->get_result()->num_rows > 0) {
+            header("Location: mascotas.php?error=" . urlencode("No se pudo actualizar, el microchip ya existe."));
+            exit();
+        }
+    }
+
+    $stmt = $conexion->prepare("UPDATE mascotas SET nombre = ?, especie = ?, raza = ?, sexo = ?, fecha_nacimiento = ?, microchip = ? WHERE id = ? AND id_usuario = ?");
     $stmt->bind_param("ssssssii", $nombre, $especie, $raza, $sexo, $fecha, $microchip, $id, $id_usuario);
-    try {
-        $stmt->execute();
+
+    if ($stmt->execute()) {
         header("Location: mascotas.php?ok=" . urlencode("Mascota actualizada."));
-    } catch (mysqli_sql_exception $e) {
-        header("Location: mascotas.php?error=" . urlencode("No se pudo actualizar (¿microchip repetido?)"));
+    } else {
+        header("Location: mascotas.php?error=" . urlencode("No se pudo actualizar la mascota."));
     }
     exit();
 }
 
-$id = (int)($_GET['id'] ?? 0);
+// Cargar los datos actuales de la mascota
+$id = 0;
+if (isset($_GET['id'])) {
+    $id = (int)$_GET['id'];
+}
+
 $stmt = $conexion->prepare("SELECT * FROM mascotas WHERE id = ? AND id_usuario = ?");
 $stmt->bind_param("ii", $id, $id_usuario);
 $stmt->execute();
-$m = $stmt->get_result()->fetch_assoc();
-if (!$m) {
+$resultado = $stmt->get_result();
+$mascota = $resultado->fetch_assoc();
+
+if (!$mascota) {
     header("Location: mascotas.php?error=" . urlencode("Mascota no encontrada."));
     exit();
 }
-function sel($valor, $actual) { return $valor === $actual ? 'selected' : ''; }
+
+$raza_actual = "";
+if ($mascota['raza'] != null) {
+    $raza_actual = $mascota['raza'];
+}
+
+$fecha_actual = "";
+if ($mascota['fecha_nacimiento'] != null) {
+    $fecha_actual = $mascota['fecha_nacimiento'];
+}
+
+$microchip_actual = "";
+if ($mascota['microchip'] != null) {
+    $microchip_actual = $mascota['microchip'];
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -43,38 +91,42 @@ function sel($valor, $actual) { return $valor === $actual ? 'selected' : ''; }
 </head>
 <body>
     <div class="formulario">
-        <h2>✏️ Editar mascota</h2>
+        <h2>Editar mascota</h2>
+
         <form action="editar.php" method="POST">
-            <input type="hidden" name="id" value="<?= $m['id'] ?>">
+            <input type="hidden" name="id" value="<?php echo $mascota['id']; ?>">
 
             <label for="nombre">Nombre:</label>
-            <input type="text" name="nombre" value="<?= htmlspecialchars($m['nombre']) ?>" required>
+            <input type="text" id="nombre" name="nombre" value="<?php echo htmlspecialchars($mascota['nombre']); ?>" required>
 
             <label for="especie">Especie:</label>
-            <select name="especie">
-                <?php foreach (['perro'=>'Perro','gato'=>'Gato','ave'=>'Ave','conejo'=>'Conejo','otro'=>'Otro'] as $v => $t): ?>
-                    <option value="<?= $v ?>" <?= sel($v, $m['especie']) ?>><?= $t ?></option>
-                <?php endforeach; ?>
+            <select id="especie" name="especie">
+                <option value="perro" <?php if ($mascota['especie'] == 'perro') echo 'selected'; ?>>Perro</option>
+                <option value="gato" <?php if ($mascota['especie'] == 'gato') echo 'selected'; ?>>Gato</option>
+                <option value="ave" <?php if ($mascota['especie'] == 'ave') echo 'selected'; ?>>Ave</option>
+                <option value="conejo" <?php if ($mascota['especie'] == 'conejo') echo 'selected'; ?>>Conejo</option>
+                <option value="otro" <?php if ($mascota['especie'] == 'otro') echo 'selected'; ?>>Otro</option>
             </select>
 
             <label for="raza">Raza:</label>
-            <input type="text" name="raza" value="<?= htmlspecialchars($m['raza'] ?? '') ?>">
+            <input type="text" id="raza" name="raza" value="<?php echo htmlspecialchars($raza_actual); ?>">
 
             <label for="sexo">Sexo:</label>
-            <select name="sexo">
-                <?php foreach (['macho'=>'Macho','hembra'=>'Hembra','desconocido'=>'No sé'] as $v => $t): ?>
-                    <option value="<?= $v ?>" <?= sel($v, $m['sexo']) ?>><?= $t ?></option>
-                <?php endforeach; ?>
+            <select id="sexo" name="sexo">
+                <option value="macho" <?php if ($mascota['sexo'] == 'macho') echo 'selected'; ?>>Macho</option>
+                <option value="hembra" <?php if ($mascota['sexo'] == 'hembra') echo 'selected'; ?>>Hembra</option>
+                <option value="desconocido" <?php if ($mascota['sexo'] == 'desconocido') echo 'selected'; ?>>No sé</option>
             </select>
 
             <label for="fecha_nacimiento">Fecha de nacimiento:</label>
-            <input type="date" name="fecha_nacimiento" value="<?= htmlspecialchars($m['fecha_nacimiento'] ?? '') ?>">
+            <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" value="<?php echo htmlspecialchars($fecha_actual); ?>">
 
             <label for="microchip">Microchip (opcional):</label>
-            <input type="text" name="microchip" value="<?= htmlspecialchars($m['microchip'] ?? '') ?>">
+            <input type="text" id="microchip" name="microchip" value="<?php echo htmlspecialchars($microchip_actual); ?>">
 
             <button type="submit">Guardar cambios</button>
         </form>
+
         <p><a href="mascotas.php">Cancelar</a></p>
     </div>
 </body>

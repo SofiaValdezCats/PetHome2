@@ -1,9 +1,15 @@
 <?php
 include 'sesion.php';
 
-$id_mascota = (int)($_POST['id_mascota'] ?? $_GET['id'] ?? 0);
+// Obtener el id de la mascota (puede venir por POST o por GET)
+$id_mascota = 0;
+if (isset($_POST['id_mascota'])) {
+    $id_mascota = (int)$_POST['id_mascota'];
+} elseif (isset($_GET['id'])) {
+    $id_mascota = (int)$_GET['id'];
+}
 
-// Verificar que la mascota sea del usuario que inició sesión
+// Comprobar que la mascota exista y pertenezca al usuario
 $stmt = $conexion->prepare("SELECT id, nombre, especie FROM mascotas WHERE id = ? AND id_usuario = ?");
 $stmt->bind_param("ii", $id_mascota, $id_usuario);
 $stmt->execute();
@@ -16,52 +22,90 @@ if (!$mascota) {
 
 $mensaje = "";
 
-// Eliminar vacuna
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'eliminar') {
-    $id_vacuna = (int)($_POST['id_vacuna'] ?? 0);
+// Eliminar una vacuna
+if (isset($_POST['accion']) && $_POST['accion'] == 'eliminar') {
+    $id_vacuna = 0;
+    if (isset($_POST['id_vacuna'])) {
+        $id_vacuna = (int)$_POST['id_vacuna'];
+    }
+
     $stmt = $conexion->prepare("DELETE FROM vacunas WHERE id = ? AND id_mascota = ?");
     $stmt->bind_param("ii", $id_vacuna, $id_mascota);
     $stmt->execute();
+
     header("Location: vacunas.php?id=" . $id_mascota . "&ok=" . urlencode("Vacuna eliminada."));
     exit();
 }
 
-// Guardar nueva vacuna o editar una existente
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['nombre'], $_POST['fecha_aplicacion'])) {
+// Guardar vacuna nueva o actualizar una existente
+if (isset($_POST['nombre']) && isset($_POST['fecha_aplicacion'])) {
     $nombre = trim($_POST['nombre']);
     $fecha_aplicacion = $_POST['fecha_aplicacion'];
-    $lote = trim($_POST['lote'] ?? '') !== '' ? trim($_POST['lote']) : null;
-    $veterinaria = trim($_POST['veterinaria'] ?? '') !== '' ? trim($_POST['veterinaria']) : null;
-    $id_vacuna = (int)($_POST['id_vacuna'] ?? 0);
 
-    if ($nombre === "" || $fecha_aplicacion === "") {
-        $mensaje = "❌ El nombre de la vacuna y la fecha son obligatorios.";
+    $lote = null;
+    if (isset($_POST['lote']) && trim($_POST['lote']) != "") {
+        $lote = trim($_POST['lote']);
+    }
+
+    $veterinaria = null;
+    if (isset($_POST['veterinaria']) && trim($_POST['veterinaria']) != "") {
+        $veterinaria = trim($_POST['veterinaria']);
+    }
+
+    $id_vacuna = 0;
+    if (isset($_POST['id_vacuna'])) {
+        $id_vacuna = (int)$_POST['id_vacuna'];
+    }
+
+    if ($nombre == "" || $fecha_aplicacion == "") {
+        $mensaje = "El nombre de la vacuna y la fecha son obligatorios.";
     } elseif ($id_vacuna > 0) {
-        $stmt = $conexion->prepare("UPDATE vacunas SET nombre=?, fecha_aplicacion=?, lote=?, veterinaria=? WHERE id=? AND id_mascota=?");
+        $stmt = $conexion->prepare("UPDATE vacunas SET nombre = ?, fecha_aplicacion = ?, lote = ?, veterinaria = ? WHERE id = ? AND id_mascota = ?");
         $stmt->bind_param("ssssii", $nombre, $fecha_aplicacion, $lote, $veterinaria, $id_vacuna, $id_mascota);
         $stmt->execute();
+
         header("Location: vacunas.php?id=" . $id_mascota . "&ok=" . urlencode("Vacuna actualizada."));
         exit();
     } else {
         $stmt = $conexion->prepare("INSERT INTO vacunas (id_mascota, nombre, fecha_aplicacion, lote, veterinaria) VALUES (?, ?, ?, ?, ?)");
         $stmt->bind_param("issss", $id_mascota, $nombre, $fecha_aplicacion, $lote, $veterinaria);
         $stmt->execute();
+
         header("Location: vacunas.php?id=" . $id_mascota . "&ok=" . urlencode("Vacuna registrada."));
         exit();
     }
 }
 
-// Si dio clic en Editar, cargar esa vacuna en el formulario
-$editar_vacuna = null;
+// Si el usuario eligió editar, buscar los datos de esa vacuna
+$modo_editar = false;
+$vac_id = 0;
+$vac_nombre = "";
+$vac_fecha = "";
+$vac_lote = "";
+$vac_veterinaria = "";
+
 if (isset($_GET['editar'])) {
     $id_editar = (int)$_GET['editar'];
     $stmt = $conexion->prepare("SELECT * FROM vacunas WHERE id = ? AND id_mascota = ?");
     $stmt->bind_param("ii", $id_editar, $id_mascota);
     $stmt->execute();
-    $editar_vacuna = $stmt->get_result()->fetch_assoc();
+    $fila_editar = $stmt->get_result()->fetch_assoc();
+
+    if ($fila_editar) {
+        $modo_editar = true;
+        $vac_id = $fila_editar['id'];
+        $vac_nombre = $fila_editar['nombre'];
+        $vac_fecha = $fila_editar['fecha_aplicacion'];
+        if ($fila_editar['lote'] != null) {
+            $vac_lote = $fila_editar['lote'];
+        }
+        if ($fila_editar['veterinaria'] != null) {
+            $vac_veterinaria = $fila_editar['veterinaria'];
+        }
+    }
 }
 
-// Traer las vacunas de esta mascota
+// Consultar todas las vacunas de la mascota
 $stmt = $conexion->prepare("SELECT id, nombre, fecha_aplicacion, lote, veterinaria FROM vacunas WHERE id_mascota = ? ORDER BY fecha_aplicacion DESC");
 $stmt->bind_param("i", $id_mascota);
 $stmt->execute();
@@ -71,72 +115,87 @@ $vacunas = $stmt->get_result();
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Vacunas de <?= htmlspecialchars($mascota['nombre']) ?></title>
+    <title>Vacunas de <?php echo htmlspecialchars($mascota['nombre']); ?></title>
     <link rel="stylesheet" href="estilo.css">
     <link rel="stylesheet" href="tablas.css">
 </head>
 <body>
     <div class="formulario">
-        <h2>💉 Vacunas de <?= htmlspecialchars($mascota['nombre']) ?></h2>
+        <h2>Vacunas de <?php echo htmlspecialchars($mascota['nombre']); ?></h2>
 
-        <?php if (isset($_GET['ok'])): ?><p class="ok">✅ <?= htmlspecialchars($_GET['ok']) ?></p><?php endif; ?>
-        <?php if ($mensaje): ?><p class="error"><?= htmlspecialchars($mensaje) ?></p><?php endif; ?>
+        <?php if (isset($_GET['ok'])) { ?>
+            <p class="ok"><?php echo htmlspecialchars($_GET['ok']); ?></p>
+        <?php } ?>
 
-        <?php if ($vacunas->num_rows > 0): ?>
+        <?php if ($mensaje != "") { ?>
+            <p class="error"><?php echo htmlspecialchars($mensaje); ?></p>
+        <?php } ?>
+
+        <?php if ($vacunas->num_rows > 0) { ?>
             <table>
                 <tr>
-                    <th>Vacuna</th><th>Aplicación</th><th>Lote</th><th>Veterinaria</th><th>Acciones</th>
+                    <th>Vacuna</th>
+                    <th>Aplicación</th>
+                    <th>Lote</th>
+                    <th>Veterinaria</th>
+                    <th>Acciones</th>
                 </tr>
-                <?php while ($v = $vacunas->fetch_assoc()): ?>
+                <?php while ($v = $vacunas->fetch_assoc()) { ?>
                 <tr>
-                    <td><?= htmlspecialchars($v['nombre']) ?></td>
-                    <td><?= htmlspecialchars($v['fecha_aplicacion']) ?></td>
-                    <td><?= htmlspecialchars($v['lote'] ?? '-') ?></td>
-                    <td><?= htmlspecialchars($v['veterinaria'] ?? '-') ?></td>
+                    <td><?php echo htmlspecialchars($v['nombre']); ?></td>
+                    <td><?php echo htmlspecialchars($v['fecha_aplicacion']); ?></td>
+                    <td><?php if ($v['lote'] != null && $v['lote'] != "") { echo htmlspecialchars($v['lote']); } else { echo "-"; } ?></td>
+                    <td><?php if ($v['veterinaria'] != null && $v['veterinaria'] != "") { echo htmlspecialchars($v['veterinaria']); } else { echo "-"; } ?></td>
                     <td>
-                        <a class="btn" href="vacunas.php?id=<?= $id_mascota ?>&editar=<?= $v['id'] ?>">✏️ Editar</a>
-                        <form class="en-linea" action="vacunas.php?id=<?= $id_mascota ?>" method="POST"
-                              onsubmit="return confirm('¿Eliminar esta vacuna?');">
+                        <a class="btn" href="vacunas.php?id=<?php echo $id_mascota; ?>&editar=<?php echo $v['id']; ?>">Editar</a>
+                        <form class="en-linea" action="vacunas.php?id=<?php echo $id_mascota; ?>" method="POST" onsubmit="return confirm('¿Eliminar esta vacuna?');">
                             <input type="hidden" name="accion" value="eliminar">
-                            <input type="hidden" name="id_mascota" value="<?= $id_mascota ?>">
-                            <input type="hidden" name="id_vacuna" value="<?= $v['id'] ?>">
-                            <button type="submit" class="btn btn-rojo">🗑️ Eliminar</button>
+                            <input type="hidden" name="id_mascota" value="<?php echo $id_mascota; ?>">
+                            <input type="hidden" name="id_vacuna" value="<?php echo $v['id']; ?>">
+                            <button type="submit" class="btn btn-rojo">Eliminar</button>
                         </form>
                     </td>
                 </tr>
-                <?php endwhile; ?>
+                <?php } ?>
             </table>
-        <?php else: ?>
+        <?php } else { ?>
             <p>Aún no hay vacunas registradas para esta mascota.</p>
-        <?php endif; ?>
+        <?php } ?>
 
         <hr>
-        <h3><?= $editar_vacuna ? '✏️ Editar vacuna' : 'Agregar vacuna' ?></h3>
-        <form action="vacunas.php?id=<?= $id_mascota ?>" method="POST">
-            <input type="hidden" name="id_mascota" value="<?= $id_mascota ?>">
-            <?php if ($editar_vacuna): ?>
-                <input type="hidden" name="id_vacuna" value="<?= $editar_vacuna['id'] ?>">
-            <?php endif; ?>
+
+        <h3><?php if ($modo_editar) { echo "Editar vacuna"; } else { echo "Agregar vacuna"; } ?></h3>
+
+        <form action="vacunas.php?id=<?php echo $id_mascota; ?>" method="POST">
+            <input type="hidden" name="id_mascota" value="<?php echo $id_mascota; ?>">
+            <?php if ($modo_editar) { ?>
+                <input type="hidden" name="id_vacuna" value="<?php echo $vac_id; ?>">
+            <?php } ?>
 
             <label for="nombre">Vacuna:</label>
-            <input type="text" name="nombre" maxlength="100" value="<?= htmlspecialchars($editar_vacuna['nombre'] ?? '') ?>" required>
+            <input type="text" id="nombre" name="nombre" maxlength="100" value="<?php echo htmlspecialchars($vac_nombre); ?>" required>
 
             <label for="fecha_aplicacion">Fecha de aplicación:</label>
-            <input type="date" name="fecha_aplicacion" value="<?= htmlspecialchars($editar_vacuna['fecha_aplicacion'] ?? '') ?>" required>
+            <input type="date" id="fecha_aplicacion" name="fecha_aplicacion" value="<?php echo htmlspecialchars($vac_fecha); ?>" required>
 
             <label for="lote">Lote (opcional):</label>
-            <input type="text" name="lote" maxlength="100" value="<?= htmlspecialchars($editar_vacuna['lote'] ?? '') ?>">
+            <input type="text" id="lote" name="lote" maxlength="100" value="<?php echo htmlspecialchars($vac_lote); ?>">
 
             <label for="veterinaria">Veterinaria (opcional):</label>
-            <input type="text" name="veterinaria" maxlength="100" value="<?= htmlspecialchars($editar_vacuna['veterinaria'] ?? '') ?>">
+            <input type="text" id="veterinaria" name="veterinaria" maxlength="100" value="<?php echo htmlspecialchars($vac_veterinaria); ?>">
 
-            <button type="submit"><?= $editar_vacuna ? 'Guardar cambios' : 'Guardar vacuna' ?></button>
-            <?php if ($editar_vacuna): ?>
-                <p><a href="vacunas.php?id=<?= $id_mascota ?>">Cancelar edición</a></p>
-            <?php endif; ?>
+            <button type="submit"><?php if ($modo_editar) { echo "Guardar cambios"; } else { echo "Guardar vacuna"; } ?></button>
+
+            <?php if ($modo_editar) { ?>
+                <p><a href="vacunas.php?id=<?php echo $id_mascota; ?>">Cancelar edición</a></p>
+            <?php } ?>
         </form>
 
-        <p><a href="dashboard.php">🏠 Dashboard</a> | <a href="mascotas.php">Volver a mascotas</a> | <a href="reporte.php">📊 Reporte general</a></p>
+        <p>
+            <a href="dashboard.php">Dashboard</a> |
+            <a href="mascotas.php">Volver a mascotas</a> |
+            <a href="reporte.php">Reporte general</a>
+        </p>
     </div>
 </body>
 </html>
