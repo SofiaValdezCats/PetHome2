@@ -102,18 +102,16 @@
                         <?php endif; ?>
 
                         <form action="validar.php" method="POST">
-                            <label for="usuario" class="fw-bold mb-1">Usuario</label>
-                            <input id="usuario" type="text" name="usuario" placeholder="Tu usuario (ej. lina)" required>
+                            <p class="fw-bold mb-1">Usuario</p>
+                            <input type="text" name="usuario" placeholder="Escribe tu usuario" required>
 
-                            <label for="contrasena" class="fw-bold mb-1">Contraseña</label>
-                            <input id="contrasena" type="password" name="contraseña" placeholder="Tu contraseña" required>
+                            <p class="fw-bold mb-1">Contraseña</p>
+                            <input type="password" name="contraseña" placeholder="Escribe tu contraseña" required>
 
                             <p><input type="checkbox"> Recordarme</p>
 
                             <button type="submit" class="btn boton-amarillo btn-lg">Iniciar sesión</button>
                         </form>
-
-                        <p class="text-center mt-3"><a href="#" class="text-secondary">¿Olvidaste tu contraseña?</a></p>
 
                         <p class="text-center mt-4">¿Aún no tienes cuenta? <a href="registro.php" class="link-verde">Regístrate</a></p>
                     </div>

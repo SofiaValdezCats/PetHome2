@@ -1,0 +1,53 @@
+.formulario {
+    max-width: 860px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+}
+
+th, td {
+    border: 1px solid #e5dcc8;
+    padding: 8px 10px;
+    text-align: left;
+}
+
+th {
+    background-color: #fdf8ee;
+    font-weight: 700;
+}
+
+.btn {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background-color: #f7c948;
+    color: #222;
+    font-weight: 600;
+    font-size: 13px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    margin: 2px 2px 2px 0;
+}
+
+.btn:hover {
+    background-color: #f2bb1f;
+    text-decoration: none;
+}
+
+.btn-rojo {
+    background-color: #fdecea;
+    color: #9f2720;
+}
+
+.btn-rojo:hover {
+    background-color: #f9d6d3;
+}
+
+.en-linea {
+    display: inline;
+}
