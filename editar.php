@@ -1,7 +1,7 @@
 <?php
 include 'sesion.php';
 
-// Si enviaron el formulario, actualizar la mascota
+
 if (isset($_POST['id']) && isset($_POST['nombre']) && isset($_POST['especie'])) {
     $id = (int)$_POST['id'];
     $nombre = trim($_POST['nombre']);
