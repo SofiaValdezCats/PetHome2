@@ -1,36 +1,17 @@
 #!/usr/bin/env bash
-set -euo pipefail
+# Script sencillo para clonar PetHome y subirlo a tu propio GitHub
 
-SOURCE_REPO="${1:-https://github.com/allanperezro123-beep/pethome-lina.git}"
-NEW_REPO_NAME="${2:-}"
-VISIBILITY="${3:-public}"
+read -rp "Escribe el nombre para tu nuevo repo (ej. pethome-lina): " nombre
 
-if ! command -v git >/dev/null || ! command -v gh >/dev/null; then
-  echo "Necesitas tener instalados git y GitHub CLI (gh)."
-  exit 1
-fi
+# 1. Clonar el proyecto con todo su historial de commits
+git clone https://github.com/allanperezro123-beep/pethome-lina.git "$nombre"
+cd "$nombre"
 
-if ! gh auth status >/dev/null 2>&1; then
-  gh auth login
-fi
+# 2. Quitar el origin anterior para conectarlo a tu cuenta
+git remote remove origin
 
-if [ -z "$NEW_REPO_NAME" ]; then
-  read -rp "Nombre del nuevo repositorio en GitHub (ej. mi-pethome): " NEW_REPO_NAME
-fi
+# 3. Crear tu repo publico en GitHub y subir todo
+gh repo create "$nombre" --public --source=. --remote=origin --push
 
-if [ -z "$NEW_REPO_NAME" ]; then
-  echo "Debes ingresar un nombre."
-  exit 1
-fi
-
-git clone "$SOURCE_REPO" "$NEW_REPO_NAME"
-cd "$NEW_REPO_NAME"
-
-gh repo create "$NEW_REPO_NAME" "--$VISIBILITY"
-GH_USER="$(gh api user --jq '.login')"
-git remote set-url origin "https://github.com/${GH_USER}/${NEW_REPO_NAME}.git"
-git push -u origin --all
-git push origin --tags
-
-echo "Listo: https://github.com/${GH_USER}/${NEW_REPO_NAME}"
-git log -n 10 --oneline
+# 4. Mostrar los ultimos commits subidos
+git log -n 5 --oneline

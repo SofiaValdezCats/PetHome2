@@ -36,9 +36,21 @@
         /* espacio para la imagen del perrito y la casa */
         .espacio-imagen {
             height: 380px;
-            border: 2px dashed #e8d9b5;
+            background-color: white;
             border-radius: 20px;
             margin-top: 30px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .espacio-imagen img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 14px;
         }
 
         .tarjeta {
@@ -85,8 +97,10 @@
                     <h1 class="logo"><span class="huella">🐾</span> PetHome</h1>
                     <p class="frase">Más cuidado, más protección, más hogares.</p>
 
-                    <!-- aqui va la imagen despues -->
-                    <div class="espacio-imagen"></div>
+                    <!-- logo de PetHome -->
+                    <div class="espacio-imagen">
+                        <img src="PetHome Logo.jpeg" alt="Logo de PetHome">
+                    </div>
                 </div>
 
                 <div class="col-md-6">

@@ -59,6 +59,7 @@ pethome-lina/
 ├── guardar_datos.php                # Inserción de datos personales
 ├── conexion.php                     # Conexión MySQLi UTF-8mb4 a pethome_login
 ├── pethome_login.sql                # Esquema completo (usuarios, datos_personales, mascotas, vacunas)
+├── "PetHome Logo.jpeg"              # Logo principal mostrado en el login
 ├── estilo.css                       # Estilos generales PetHome
 ├── tablas.css                       # Estilos de tablas y botones CRUD
 ├── .gitignore                       # Exclusiones de entorno y temporales
@@ -93,14 +94,14 @@ mysql -u root -p < pethome_login.sql
 Para crear una copia nueva del proyecto en tu propia cuenta de GitHub conservando exactamente el mismo historial de commits:
 
 ### Opción A — Windows (doble clic o PowerShell)
-Ejecuta [clonar_a_nuevo_repo.bat](clonar_a_nuevo_repo.bat) o en PowerShell:
+Haz doble clic en [clonar_a_nuevo_repo.bat](clonar_a_nuevo_repo.bat) o ejecuta en PowerShell:
 ```powershell
-.\scripts\clonar_y_crear_repo.ps1 -NewRepoName "mi-pethome" -Visibility public
+.\scripts\clonar_y_crear_repo.ps1
 ```
 
 ### Opción B — Linux / macOS (Git Bash)
 ```bash
-bash scripts/clonar_y_crear_repo.sh https://github.com/allanperezro123-beep/pethome-lina.git mi-pethome public
+bash scripts/clonar_y_crear_repo.sh
 ```
 
 *(El script clona el repositorio completo, crea tu nuevo repositorio mediante `gh repo create`, reconfigura `origin` y hace `git push --all` + `--tags` para conservar todos los commits).*
