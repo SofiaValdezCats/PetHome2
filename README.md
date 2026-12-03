@@ -56,7 +56,6 @@ pethome-lina/
 ├── conexion.php                     # Conexión MySQLi UTF-8mb4 a pethome_login
 ├── pethome_login.sql                # Esquema completo (usuarios, datos_personales, mascotas, vacunas)
 ├── "PetHome Logo.jpeg"              # Logo principal mostrado en el login
-├── estilo.css                       # Estilos generales PetHome
 ├── tablas.css                       # Estilos de tablas y botones CRUD
 ├── .gitignore                       # Exclusiones de entorno y temporales
 └── README.md                        # Documentación técnica y arquitectura

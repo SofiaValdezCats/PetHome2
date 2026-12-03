@@ -86,7 +86,15 @@ if ($mascota['microchip'] != null) {
 <head>
     <meta charset="UTF-8">
     <title>Editar mascota</title>
-    <link rel="stylesheet" href="estilo.css">
+    <style>
+        body { background-color: #fdf8ee; font-family: Arial, sans-serif; color: #222; margin: 0; padding: 40px 16px; }
+        .formulario { margin: 0 auto; background-color: #fff; border-radius: 20px; padding: 36px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        .formulario h2 { margin-top: 0; }
+        .formulario label { display: block; font-weight: bold; margin: 12px 0 6px; }
+        .formulario input, .formulario select { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #ddd; border-radius: 10px; }
+        .formulario button[type="submit"] { margin-top: 18px; width: 100%; padding: 12px; background-color: #f7c948; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; }
+        .formulario a { color: #1a7f5a; font-weight: bold; text-decoration: none; }
+    </style>
     <link rel="stylesheet" href="tablas.css">
 </head>
 <body>
