@@ -1,0 +1,13 @@
+# Entorno y secretos
+.env
+.env.local
+
+# Sistema operativo e IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs y temporales
+*.log
+*.tmp
