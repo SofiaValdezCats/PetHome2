@@ -38,10 +38,6 @@ flowchart TD
 pethome-lina/
 ├── api/
 │   └── mascotas.php                 # API REST JSON (GET, POST, PUT, DELETE)
-├── scripts/
-│   ├── clonar_y_crear_repo.ps1      # Script Windows para clonar y crear nuevo repo con historial
-│   └── clonar_y_crear_repo.sh       # Script macOS/Linux equivalente
-├── clonar_a_nuevo_repo.bat          # Lanzador doble clic en Windows
 ├── index.html                       # Maqueta HTML5/Bootstrap 5 del login
 ├── index.php                        # Login principal con diseño PetHome conectado a PHP
 ├── registro.php                     # Registro de usuarios con roles y password_hash
@@ -72,7 +68,6 @@ pethome-lina/
 
 ### Prerrequisitos
 - **XAMPP** (Apache + PHP + MySQL/MariaDB).
-- **Git** y **GitHub CLI (`gh`)** si deseas duplicar el repositorio con el script automático.
 
 ### Instalación y Ejecución
 ```bash
@@ -86,35 +81,3 @@ mysql -u root -p < pethome_login.sql
 # 3. Abrir en el navegador
 # http://localhost/pethome-lina/
 ```
-
----
-
-## 🧬 Clonar y Crear Tu Propio Repositorio (con los mismos commits)
-
-Para crear una copia nueva del proyecto en tu propia cuenta de GitHub conservando exactamente el mismo historial de commits:
-
-### Opción A — Windows (doble clic o PowerShell)
-Haz doble clic en [clonar_a_nuevo_repo.bat](clonar_a_nuevo_repo.bat) o ejecuta en PowerShell:
-```powershell
-.\scripts\clonar_y_crear_repo.ps1
-```
-
-### Opción B — Linux / macOS (Git Bash)
-```bash
-bash scripts/clonar_y_crear_repo.sh
-```
-
-*(El script clona el repositorio completo, crea tu nuevo repositorio mediante `gh repo create`, reconfigura `origin` y hace `git push --all` + `--tags` para conservar todos los commits).*
-
----
-
-## 🛡️ Estándares de Ingeniería & Normas ISO
-
-- **ISO/IEC 25010 (Calidad de Producto de Software):**
-  - **Adecuación Funcional & Usabilidad:** CRUD completo de mascotas y vacunas, reporte imprimible y dashboard reactivo con `fetch()`.
-  - **Mantenibilidad:** Reutilización centralizada de sesión en `sesion.php` y endpoints REST separados en `api/mascotas.php`.
-- **ISO/IEC 27001 (Seguridad de la Información):**
-  - Consultas preparadas (`mysqli::prepare`) en todas las operaciones SQL, validación de propiedad (`id_usuario`) por sesión activa, `password_hash`/`password_verify` y escape XSS (`htmlspecialchars`).
-  - Credenciales de entorno local/LAN aisladas fuera del historial público de GitHub.
-- **ISO/IEC/IEEE 26514 (Documentación Técnica):**
-  - Diagrama de arquitectura Mermaid, árbol de directorios, guía reproducible de despliegue y automatización de clonación.
