@@ -55,11 +55,8 @@ Push-Location $TargetDir
 try {
     Write-Host "`n[2/3] Creando repositorio '$NewRepoName' ($Visibility) en tu GitHub..." -ForegroundColor Green
     $flag = if ($Visibility -eq "private") { "--private" } else { "--public" }
-    gh repo create $NewRepoName $flag --confirm 2>$null
-    if ($LASTEXITCODE -ne 0) {
-        gh repo create $NewRepoName $flag
-        if ($LASTEXITCODE -ne 0) { throw "No se pudo crear el repositorio en GitHub." }
-    }
+    gh repo create $NewRepoName $flag
+    if ($LASTEXITCODE -ne 0) { throw "No se pudo crear el repositorio en GitHub." }
 
     $ghUser = (gh api user --jq ".login").Trim()
     $newRemoteUrl = "https://github.com/$ghUser/$NewRepoName.git"
