@@ -92,7 +92,7 @@ $vacunas = $stmt->get_result();
     <div class="container">
         <!-- parte de arriba -->
         <div class="tarjeta">
-            <h1 class="logo"><span class="huella">🐾</span> PetHome</h1>
+            <h1 class="logo">PetHome</h1>
             <p class="fs-5">Hola, <b><?= htmlspecialchars($usuario) ?></b> (<?= htmlspecialchars($rol) ?>)</p>
 
             <a href="mascotas.php" class="boton-amarillo">Mis mascotas</a>
@@ -104,7 +104,7 @@ $vacunas = $stmt->get_result();
             <!-- lista de mascotas -->
             <div class="col-md-4">
                 <div class="tarjeta">
-                    <h3>🐶 Mis mascotas</h3>
+                    <h3>Mis mascotas</h3>
                     <hr>
                     <?php if ($mascotas->num_rows > 0): ?>
                         <ul>
@@ -127,7 +127,7 @@ $vacunas = $stmt->get_result();
             <!-- tabla de vacunas -->
             <div class="col-md-8">
                 <div class="tarjeta">
-                    <h3>💉 Vacunas</h3>
+                    <h3>Vacunas</h3>
                     <hr>
                     <?php if ($vacunas->num_rows > 0): ?>
                         <table class="table table-bordered">
