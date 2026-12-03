@@ -8,8 +8,12 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 
     <style>
+        /* estilos generales de PetHome */
         body {
             background-color: #fdf8ee;
+            font-family: Arial, sans-serif;
+            color: #222;
+            margin: 0;
         }
 
         .seccion {
@@ -33,7 +37,7 @@
             font-size: 18px;
         }
 
-        /* espacio para la imagen del perrito y la casa */
+        /* caja del logo */
         .espacio-imagen {
             height: 380px;
             background-color: white;
@@ -53,15 +57,24 @@
             border-radius: 14px;
         }
 
-        .tarjeta {
-            background-color: white;
+        /* tarjeta y formulario */
+        .tarjeta,
+        .formulario {
+            background-color: #ffffff;
             border-radius: 20px;
             padding: 40px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
         }
 
+        .formulario {
+            max-width: 520px;
+            margin: 40px auto;
+        }
+
         .tarjeta input[type="text"],
-        .tarjeta input[type="password"] {
+        .tarjeta input[type="password"],
+        .formulario input,
+        .formulario select {
             width: 100%;
             padding: 12px;
             border: 1px solid #ddd;
@@ -69,23 +82,41 @@
             margin-bottom: 15px;
         }
 
-        .boton-amarillo {
+        .boton-amarillo,
+        .formulario button[type="submit"] {
             background-color: #f7c948;
             border: none;
             border-radius: 10px;
             width: 100%;
             padding: 12px;
             font-weight: bold;
+            cursor: pointer;
         }
 
-        .boton-amarillo:hover {
+        .boton-amarillo:hover,
+        .formulario button[type="submit"]:hover {
             background-color: #f2bb1f;
         }
 
-        .link-verde {
+        .link-verde,
+        .formulario a {
             color: #1a7f5a;
             font-weight: bold;
             text-decoration: none;
+        }
+
+        .error {
+            background-color: #fdecea;
+            color: #9f2720;
+            padding: 10px 14px;
+            border-radius: 10px;
+        }
+
+        .ok {
+            background-color: #e8f7f0;
+            color: #1a7f5a;
+            padding: 10px 14px;
+            border-radius: 10px;
         }
     </style>
 </head>
@@ -93,27 +124,29 @@
     <section class="seccion">
         <div class="container-xl">
             <div class="row align-items-center">
+                <!-- columna del logo -->
                 <div class="col-md-6">
                     <h1 class="logo"><span class="huella">🐾</span> PetHome</h1>
                     <p class="frase">Más cuidado, más protección, más hogares.</p>
 
-                    <!-- logo de PetHome -->
                     <div class="espacio-imagen">
                         <img src="PetHome Logo.jpeg" alt="Logo de PetHome">
                     </div>
                 </div>
 
+                <!-- columna del login -->
                 <div class="col-md-6">
                     <div class="tarjeta">
                         <h2 class="fs-1 fw-bold">Iniciar sesión</h2>
                         <p class="fs-5 text-secondary mb-4">Bienvenido de nuevo a PetHome</p>
 
-                        <?php if (isset($_GET['error'])): ?>
-                            <div class="alert alert-danger">❌ Usuario o contraseña incorrectos.</div>
-                        <?php endif; ?>
-                        <?php if (isset($_GET['registrado'])): ?>
-                            <div class="alert alert-success">✅ Usuario creado. Ya puedes iniciar sesión.</div>
-                        <?php endif; ?>
+                        <?php if (isset($_GET['error'])) { ?>
+                            <p class="error">Usuario o contraseña incorrectos.</p>
+                        <?php } ?>
+
+                        <?php if (isset($_GET['registrado'])) { ?>
+                            <p class="ok">Usuario creado. Ya puedes iniciar sesión.</p>
+                        <?php } ?>
 
                         <form action="validar.php" method="POST">
                             <p class="fw-bold mb-1">Usuario</p>
